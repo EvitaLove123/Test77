@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VRM Editor - DeepSeek Chan</title>
+<title>VRM Editor Lite - DeepSeek Chan</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; font-family:-apple-system,sans-serif; background:#0d1117; color:#e6edf3; }
@@ -47,9 +47,8 @@
 <body>
 <div id="canvas-wrap"></div>
 <div id="topbar">
-  <h1>🎨 VRM Editor</h1>
+  <h1>⚡ VRM Lite</h1>
   <button class="btn" id="btn-load">Mở VRM</button>
-  <button class="btn primary" id="btn-export">Xuất VRM</button>
 </div>
 <div id="panel">
   <div id="panel-handle">▲ Chỉnh sửa ▲</div>
@@ -94,11 +93,13 @@ const PRESETS = [
 
 let renderer, scene, camera, controls, currentVRM = null;
 let materials = [], textureTargetMat = null;
+let frameCount = 0, lastFpsTime = 0, targetFPS = 30;
 
 function initScene() {
   const wrap = document.getElementById('canvas-wrap');
-  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
+  // GIẢM ĐỘ PHÂN GIẢI → MƯỢT GẤP 4 LẦN
+  renderer.setPixelRatio(1);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   wrap.appendChild(renderer.domElement);
@@ -116,13 +117,11 @@ function initScene() {
   controls.minDistance = 0.5;
   controls.maxDistance = 10;
 
+  // Chỉ 2 đèn
   scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
   const dir = new THREE.DirectionalLight(0xffffff, 1.5);
   dir.position.set(1, 2, 2);
   scene.add(dir);
-  const dir2 = new THREE.DirectionalLight(0x8899ff, 0.5);
-  dir2.position.set(-1, 1, -2);
-  scene.add(dir2);
 
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth/window.innerHeight;
@@ -132,10 +131,14 @@ function initScene() {
   animate();
 }
 
-function animate() {
+function animate(time) {
   requestAnimationFrame(animate);
+  // Giới hạn FPS 30
+  if (time - lastFpsTime < 1000 / targetFPS) return;
+  lastFpsTime = time;
   controls.update();
-  if (currentVRM) currentVRM.update(1/60);
+  // Tắt spring bone để đỡ lag — bật lại bằng cách bỏ comment dòng dưới
+  // if (currentVRM) currentVRM.update(1/60);
   renderer.render(scene, camera);
 }
 
@@ -150,10 +153,22 @@ async function loadVRM(buffer) {
   return new Promise((resolve, reject) => {
     loader.parse(buffer, '', (gltf) => {
       const vrm = gltf.userData.vrm;
-      if (!vrm) return reject(new Error('File không phải VRM hợp lệ (thiếu extension VRM)'));
+      if (!vrm) return reject(new Error('File không phải VRM hợp lệ'));
       VRMUtils.rotateVRM0(vrm);
       currentVRM = vrm;
       scene.add(vrm.scene);
+
+      // Thu nhỏ texture lớn để đỡ lag
+      vrm.scene.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          if (m.map && m.map.image && (m.map.image.width > 1024 || m.map.image.height > 1024)) {
+            m.map.image = downscaleImage(m.map.image, 1024);
+            m.map.needsUpdate = true;
+          }
+        });
+      });
 
       const box = new THREE.Box3().setFromObject(vrm.scene);
       const size = box.getSize(new THREE.Vector3());
@@ -167,6 +182,15 @@ async function loadVRM(buffer) {
       resolve(vrm);
     }, (err) => reject(err));
   });
+}
+
+function downscaleImage(img, maxSize) {
+  const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale);
+  c.height = Math.round(img.height * scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
 }
 
 function collectMaterials(vrm) {
@@ -215,6 +239,156 @@ function renderMaterialList() {
       ${hasMap ? `
       <div style="margin-top:6px;">
         <label style="font-size:12px;color:#8b949e;">Texture</label>
+        <img class="tex-preview" src="${getTextureURL(m.threeMat.map)}">
+        <div class="tex-actions">
+          <button class="btn tex-change">Đổi texture</button>
+          <button class="btn tex-reset">Reset</button>
+        </div>
+      </div>` : ''}
+    `;
+    if (hasColor) {
+      const colorInput = item.querySelector('.color-input');
+      colorInput.addEventListener('input', (e) => {
+        m.threeMat.color.set(e.target.value);
+        item.querySelector('.mat-swatch').style.background = e.target.value;
+        if (m.threeMat.emissive) m.threeMat.emissive.set(e.target.value).multiplyScalar(0.15);
+      });
+      const brightness = item.querySelector('.brightness');
+      const val = item.querySelector('.val');
+      brightness.addEventListener('input', (e) => {
+        val.textContent = e.target.value + '%';
+        if (m.originalColor) {
+          m.threeMat.color.copy(m.originalColor).multiplyScalar(e.target.value/100);
+        }
+      });
+    }
+    if (hasMap) {
+      item.querySelector('.tex-change').addEventListener('click', () => {
+        textureTargetMat = m;
+        document.getElementById('tex-input').click();
+      });
+      item.querySelector('.tex-reset').addEventListener('click', () => {
+        if (m.originalMap) {
+          m.threeMat.map = m.originalMap;
+          m.threeMat.needsUpdate = true;
+          item.querySelector('.tex-preview').src = getTextureURL(m.originalMap);
+          toast('Đã reset texture');
+        }
+      });
+    }
+    list.appendChild(item);
+  });
+}
+
+function getTextureURL(tex) {
+  if (!tex || !tex.image) return '';
+  if (tex.image.src) return tex.image.src;
+  try {
+    const c = document.createElement('canvas');
+    c.width = tex.image.width || 64;
+    c.height = tex.image.height || 64;
+    c.getContext('2d').drawImage(tex.image, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  } catch { return ''; }
+}
+
+document.getElementById('tex-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file || !textureTargetMat) return;
+  const url = URL.createObjectURL(file);
+  new THREE.TextureLoader().load(url, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    textureTargetMat.threeMat.map = tex;
+    textureTargetMat.threeMat.needsUpdate = true;
+    renderMaterialList();
+    toast('Đổi texture thành công');
+    URL.revokeObjectURL(url);
+  });
+  e.target.value = '';
+});
+
+document.getElementById('btn-load').addEventListener('click', () => {
+  document.getElementById('file-input').click();
+});
+
+document.getElementById('file-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 100 * 1024 * 1024) {
+    toast('File quá lớn (>100MB)');
+    return;
+  }
+  toast('Đang đọc file (' + (file.size/1024/1024).toFixed(1) + 'MB)...');
+  showLoading('Đang giải nén VRM...');
+  try {
+    const buf = await file.arrayBuffer();
+    await loadVRM(buf);
+    toast('✅ Đã tải: ' + file.name);
+    hideLoading();
+  } catch (err) {
+    console.error(err);
+    showLoading('❌ Lỗi: ' + (err.message || String(err)));
+  }
+  e.target.value = '';
+});
+
+function renderPresets() {
+  const bar = document.getElementById('presets');
+  PRESETS.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.textContent = p.name;
+    btn.style.borderColor = p.color;
+    btn.addEventListener('click', () => applyPreset(p.color));
+    bar.appendChild(btn);
+  });
+}
+
+function applyPreset(color) {
+  if (!materials.length) return toast('Chưa có model');
+  const keywords = ['hair', 'tóc', 'eye', 'mắt', 'cloth', 'áo', 'shirt', 'dress', 'body', 'skin', 'hat', 'mũ', 'skirt', 'váy', 'ribbon', 'nơ'];
+  let count = 0;
+  materials.forEach((m) => {
+    const n = m.name.toLowerCase();
+    if (keywords.some(k => n.includes(k)) && m.threeMat.color) {
+      m.threeMat.color.set(color);
+      count++;
+    }
+  });
+  if (count === 0) {
+    const first = materials.find(m => m.threeMat.color);
+    if (first) { first.threeMat.color.set(color); count = 1; }
+  }
+  renderMaterialList();
+  toast(`Đã áp dụng preset (${count} material)`);
+}
+
+function showLoading(t) {
+  document.getElementById('loading-text').textContent = t || 'Đang tải...';
+  document.getElementById('loading').classList.remove('hidden');
+}
+function hideLoading() { document.getElementById('loading').classList.add('hidden'); }
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.getElementById('panel-handle').addEventListener('click', () => {
+  document.getElementById('panel').classList.toggle('open');
+});
+
+initScene();
+renderPresets();
+hideLoading();
+</script>
+</body>
+</html><label style="font-size:12px;color:#8b949e;">Texture</label>
         <img class="tex-preview" src="${getTextureURL(m.threeMat.map)}">
         <div class="tex-actions">
           <button class="btn tex-change">Đổi texture</button>
