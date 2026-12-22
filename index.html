@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VRM Editor Lite - DeepSeek Chan</title>
+<title>VRM Lite - DeepSeek Editor</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; font-family:-apple-system,sans-serif; background:#0d1117; color:#e6edf3; }
@@ -14,23 +14,26 @@
   .btn { background:#21262d; border:1px solid #30363d; color:#e6edf3; padding:7px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; }
   .btn:active { transform:scale(.96); }
   .btn.primary { background:#4d6bfe; border-color:#4d6bfe; color:#fff; }
-  #panel { position:absolute; left:0; right:0; bottom:0; max-height:48vh; background:rgba(13,17,23,.96); border-top:1px solid #30363d; z-index:10; display:flex; flex-direction:column; transform:translateY(calc(100% - 44px)); transition:transform .25s; }
+  #panel { position:absolute; left:0; right:0; bottom:0; max-height:55vh; background:rgba(13,17,23,.96); border-top:1px solid #30363d; z-index:10; display:flex; flex-direction:column; transform:translateY(calc(100% - 44px)); transition:transform .25s; }
   #panel.open { transform:translateY(0); }
   #panel-handle { height:44px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; flex-shrink:0; font-size:13px; color:#8b949e; }
   #panel-handle::before { content:''; width:40px; height:4px; background:#484f58; border-radius:2px; }
   #panel-content { flex:1; overflow-y:auto; padding:0 12px 16px; }
-  .mat-item { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:10px 12px; margin-bottom:8px; }
-  .mat-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
-  .mat-name { font-size:13px; font-weight:600; }
+  .section-title { font-size:13px; color:#4d6bfe; font-weight:600; margin:12px 0 6px; border-bottom:1px solid #30363d; padding-bottom:4px; }
+  .mat-item, .mesh-item { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .mat-header, .mesh-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .mat-name, .mesh-name { font-size:13px; font-weight:600; max-width:70%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mat-swatch { width:22px; height:22px; border-radius:6px; border:1px solid #30363d; }
   .mat-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .mat-controls input[type=color] { width:36px; height:32px; border:none; border-radius:6px; background:none; cursor:pointer; padding:0; }
   .mat-controls label { font-size:12px; color:#8b949e; }
   .mat-controls input[type=range] { flex:1; min-width:80px; accent-color:#4d6bfe; }
   .mat-controls .val { font-size:11px; color:#8b949e; width:34px; text-align:right; }
-  .tex-preview { width:100%; max-height:120px; object-fit:contain; background:#0d1117; border-radius:8px; border:1px solid #30363d; margin-top:6px; }
+  .tex-preview { width:100%; max-height:100px; object-fit:contain; background:#0d1117; border-radius:8px; border:1px solid #30363d; margin-top:6px; }
   .tex-actions { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .tex-actions .btn { padding:6px 10px; font-size:12px; }
+  .toggle-btn { background:#21262d; border:1px solid #30363d; color:#e6edf3; padding:5px 12px; border-radius:6px; font-size:12px; cursor:pointer; }
+  .toggle-btn.off { background:#da3633; border-color:#da3633; color:#fff; }
   #presets { display:flex; gap:6px; overflow-x:auto; padding:8px 0; scrollbar-width:none; }
   #presets::-webkit-scrollbar { display:none; }
   .preset-btn { flex-shrink:0; background:#161b22; border:1px solid #30363d; color:#e6edf3; padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer; white-space:nowrap; }
@@ -39,8 +42,8 @@
   #loading.hidden { display:none; }
   .spinner { width:36px; height:36px; border:3px solid #30363d; border-top-color:#4d6bfe; border-radius:50%; animation:spin 1s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  #loading-text { font-size:13px; color:#8b949e; max-width:90%; word-break:break-word; }
-  #toast { position:absolute; top:64px; left:50%; transform:translateX(-50%); background:#21262d; border:1px solid #30363d; color:#e6edf3; padding:8px 16px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:50; max-width:90%; text-align:center; }
+  #loading-text { font-size:13px; color:#8b949e; }
+  #toast { position:absolute; top:64px; left:50%; transform:translateX(-50%); background:#21262d; border:1px solid #30363d; color:#e6edf3; padding:8px 16px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:50; }
   #toast.show { opacity:1; }
 </style>
 </head>
@@ -54,8 +57,11 @@
   <div id="panel-handle">▲ Chỉnh sửa ▲</div>
   <div id="panel-content">
     <div id="presets"></div>
-    <div id="mat-list"></div>
     <div id="empty-msg" style="text-align:center;color:#8b949e;font-size:13px;padding:20px;">Chưa có model. Nhấn "Mở VRM" để bắt đầu.</div>
+    <div class="section-title" id="mesh-title" style="display:none;">👁️ Ẩn/Hiện Bộ phận (Sừng, Cánh, Váy...)</div>
+    <div id="mesh-list"></div>
+    <div class="section-title" id="mat-title" style="display:none;">🎨 Màu sắc & Texture</div>
+    <div id="mat-list"></div>
   </div>
 </div>
 <div id="loading"><div class="spinner"></div><div id="loading-text">Đang tải thư viện...</div></div>
@@ -86,19 +92,16 @@ const PRESETS = [
   { name: '💙 Light Blue', color: '#7b8cff' },
   { name: '🌸 Sakura Pink', color: '#ff9ec7' },
   { name: '🖤 Dark', color: '#2d333b' },
-  { name: '🤍 White', color: '#f0f6fc' },
-  { name: '💜 Purple', color: '#a371f7' },
-  { name: '💚 Mint', color: '#56d364' }
+  { name: '🤍 White', color: '#f0f6fc' }
 ];
 
 let renderer, scene, camera, controls, currentVRM = null;
-let materials = [], textureTargetMat = null;
-let frameCount = 0, lastFpsTime = 0, targetFPS = 30;
+let materials = [], meshes = [], textureTargetMat = null;
+let lastFpsTime = 0, targetFPS = 30;
 
 function initScene() {
   const wrap = document.getElementById('canvas-wrap');
   renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
-  // GIẢM ĐỘ PHÂN GIẢI → MƯỢT GẤP 4 LẦN
   renderer.setPixelRatio(1);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -114,10 +117,7 @@ function initScene() {
   controls.target.set(0, 0.9, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 0.5;
-  controls.maxDistance = 10;
 
-  // Chỉ 2 đèn
   scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
   const dir = new THREE.DirectionalLight(0xffffff, 1.5);
   dir.position.set(1, 2, 2);
@@ -133,12 +133,9 @@ function initScene() {
 
 function animate(time) {
   requestAnimationFrame(animate);
-  // Giới hạn FPS 30
   if (time - lastFpsTime < 1000 / targetFPS) return;
   lastFpsTime = time;
   controls.update();
-  // Tắt spring bone để đỡ lag — bật lại bằng cách bỏ comment dòng dưới
-  // if (currentVRM) currentVRM.update(1/60);
   renderer.render(scene, camera);
 }
 
@@ -158,7 +155,7 @@ async function loadVRM(buffer) {
       currentVRM = vrm;
       scene.add(vrm.scene);
 
-      // Thu nhỏ texture lớn để đỡ lag
+      // Thu nhỏ texture > 1024px
       vrm.scene.traverse((obj) => {
         if (!obj.isMesh) return;
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -177,7 +174,8 @@ async function loadVRM(buffer) {
       camera.position.set(center.x, center.y + size.y*0.1, center.z + Math.max(size.x, size.y, size.z)*2.2);
       controls.update();
 
-      collectMaterials(vrm);
+      collectParts(vrm);
+      renderMeshList();
       renderMaterialList();
       resolve(vrm);
     }, (err) => reject(err));
@@ -193,15 +191,26 @@ function downscaleImage(img, maxSize) {
   return c;
 }
 
-function collectMaterials(vrm) {
+function collectParts(vrm) {
+  meshes = [];
   materials = [];
-  const seen = new Set();
+  const seenMat = new Set();
+  const seenMesh = new Set();
+
   vrm.scene.traverse((obj) => {
+    if (obj.isMesh && !seenMesh.has(obj.uuid)) {
+      seenMesh.add(obj.uuid);
+      meshes.push({
+        name: obj.name || `Mesh ${meshes.length}`,
+        mesh: obj,
+        visible: true
+      });
+    }
     if (!obj.isMesh) return;
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
-      if (!m || seen.has(m.uuid)) return;
-      seen.add(m.uuid);
+      if (!m || seenMat.has(m.uuid)) return;
+      seenMat.add(m.uuid);
       materials.push({
         name: m.name || `Material ${materials.length}`,
         threeMat: m,
@@ -212,11 +221,39 @@ function collectMaterials(vrm) {
   });
 }
 
+function renderMeshList() {
+  const list = document.getElementById('mesh-list');
+  const title = document.getElementById('mesh-title');
+  list.innerHTML = '';
+  if (meshes.length === 0) { title.style.display = 'none'; return; }
+  title.style.display = 'block';
+
+  meshes.forEach((m, idx) => {
+    const item = document.createElement('div');
+    item.className = 'mesh-item';
+    item.innerHTML = `
+      <div class="mesh-header">
+        <span class="mesh-name">${m.name}</span>
+        <button class="toggle-btn" data-idx="${idx}">👁️ Hiện</button>
+      </div>
+    `;
+    const btn = item.querySelector('.toggle-btn');
+    btn.addEventListener('click', () => {
+      m.mesh.visible = !m.mesh.visible;
+      btn.textContent = m.mesh.visible ? '👁️ Hiện' : '🚫 Ẩn';
+      btn.className = m.mesh.visible ? 'toggle-btn' : 'toggle-btn off';
+    });
+    list.appendChild(item);
+  });
+}
+
 function renderMaterialList() {
   const list = document.getElementById('mat-list');
+  const title = document.getElementById('mat-title');
   const empty = document.getElementById('empty-msg');
   list.innerHTML = '';
-  if (materials.length === 0) { empty.style.display = 'block'; return; }
+  if (materials.length === 0) { title.style.display = 'none'; return; }
+  title.style.display = 'block';
   empty.style.display = 'none';
 
   materials.forEach((m) => {
@@ -315,11 +352,6 @@ document.getElementById('btn-load').addEventListener('click', () => {
 document.getElementById('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  if (file.size > 100 * 1024 * 1024) {
-    toast('File quá lớn (>100MB)');
-    return;
-  }
-  toast('Đang đọc file (' + (file.size/1024/1024).toFixed(1) + 'MB)...');
   showLoading('Đang giải nén VRM...');
   try {
     const buf = await file.arrayBuffer();
@@ -331,162 +363,6 @@ document.getElementById('file-input').addEventListener('change', async (e) => {
     showLoading('❌ Lỗi: ' + (err.message || String(err)));
   }
   e.target.value = '';
-});
-
-function renderPresets() {
-  const bar = document.getElementById('presets');
-  PRESETS.forEach((p) => {
-    const btn = document.createElement('button');
-    btn.className = 'preset-btn';
-    btn.textContent = p.name;
-    btn.style.borderColor = p.color;
-    btn.addEventListener('click', () => applyPreset(p.color));
-    bar.appendChild(btn);
-  });
-}
-
-function applyPreset(color) {
-  if (!materials.length) return toast('Chưa có model');
-  const keywords = ['hair', 'tóc', 'eye', 'mắt', 'cloth', 'áo', 'shirt', 'dress', 'body', 'skin', 'hat', 'mũ', 'skirt', 'váy', 'ribbon', 'nơ'];
-  let count = 0;
-  materials.forEach((m) => {
-    const n = m.name.toLowerCase();
-    if (keywords.some(k => n.includes(k)) && m.threeMat.color) {
-      m.threeMat.color.set(color);
-      count++;
-    }
-  });
-  if (count === 0) {
-    const first = materials.find(m => m.threeMat.color);
-    if (first) { first.threeMat.color.set(color); count = 1; }
-  }
-  renderMaterialList();
-  toast(`Đã áp dụng preset (${count} material)`);
-}
-
-function showLoading(t) {
-  document.getElementById('loading-text').textContent = t || 'Đang tải...';
-  document.getElementById('loading').classList.remove('hidden');
-}
-function hideLoading() { document.getElementById('loading').classList.add('hidden'); }
-
-let toastTimer;
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
-}
-
-document.getElementById('panel-handle').addEventListener('click', () => {
-  document.getElementById('panel').classList.toggle('open');
-});
-
-initScene();
-renderPresets();
-hideLoading();
-</script>
-</body>
-</html><label style="font-size:12px;color:#8b949e;">Texture</label>
-        <img class="tex-preview" src="${getTextureURL(m.threeMat.map)}">
-        <div class="tex-actions">
-          <button class="btn tex-change">Đổi texture</button>
-          <button class="btn tex-reset">Reset</button>
-        </div>
-      </div>` : ''}
-    `;
-    if (hasColor) {
-      const colorInput = item.querySelector('.color-input');
-      colorInput.addEventListener('input', (e) => {
-        m.threeMat.color.set(e.target.value);
-        item.querySelector('.mat-swatch').style.background = e.target.value;
-        if (m.threeMat.emissive) m.threeMat.emissive.set(e.target.value).multiplyScalar(0.15);
-      });
-      const brightness = item.querySelector('.brightness');
-      const val = item.querySelector('.val');
-      brightness.addEventListener('input', (e) => {
-        val.textContent = e.target.value + '%';
-        if (m.originalColor) {
-          m.threeMat.color.copy(m.originalColor).multiplyScalar(e.target.value/100);
-        }
-      });
-    }
-    if (hasMap) {
-      item.querySelector('.tex-change').addEventListener('click', () => {
-        textureTargetMat = m;
-        document.getElementById('tex-input').click();
-      });
-      item.querySelector('.tex-reset').addEventListener('click', () => {
-        if (m.originalMap) {
-          m.threeMat.map = m.originalMap;
-          m.threeMat.needsUpdate = true;
-          item.querySelector('.tex-preview').src = getTextureURL(m.originalMap);
-          toast('Đã reset texture');
-        }
-      });
-    }
-    list.appendChild(item);
-  });
-}
-
-function getTextureURL(tex) {
-  if (!tex || !tex.image) return '';
-  if (tex.image.src) return tex.image.src;
-  try {
-    const c = document.createElement('canvas');
-    c.width = tex.image.width || 64;
-    c.height = tex.image.height || 64;
-    c.getContext('2d').drawImage(tex.image, 0, 0, c.width, c.height);
-    return c.toDataURL('image/png');
-  } catch { return ''; }
-}
-
-document.getElementById('tex-input').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file || !textureTargetMat) return;
-  const url = URL.createObjectURL(file);
-  new THREE.TextureLoader().load(url, (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.flipY = false;
-    textureTargetMat.threeMat.map = tex;
-    textureTargetMat.threeMat.needsUpdate = true;
-    renderMaterialList();
-    toast('Đổi texture thành công');
-    URL.revokeObjectURL(url);
-  });
-  e.target.value = '';
-});
-
-document.getElementById('btn-load').addEventListener('click', () => {
-  document.getElementById('file-input').click();
-});
-
-document.getElementById('file-input').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 100 * 1024 * 1024) {
-    toast('File quá lớn (>100MB)');
-    return;
-  }
-  toast('Đang đọc file (' + (file.size/1024/1024).toFixed(1) + 'MB)...');
-  showLoading('Đang giải nén VRM...');
-  try {
-    const buf = await file.arrayBuffer();
-    await loadVRM(buf);
-    toast('✅ Đã tải: ' + file.name);
-    hideLoading();
-  } catch (err) {
-    console.error(err);
-    showLoading('❌ Lỗi: ' + (err.message || String(err)) + ' — thử model khác hoặc nhấn Mở VRM lại.');
-  }
-  e.target.value = '';
-});
-
-// Export cơ bản: tải lại chính file gốc (chưa ghi thay đổi)
-// (Cần bản đầy đủ dùng glTF-Transform để ghi material)
-document.getElementById('btn-export').addEventListener('click', () => {
-  toast('Xuất VRM: tính năng đang phát triển — sẽ bổ sung sau!');
 });
 
 function renderPresets() {
