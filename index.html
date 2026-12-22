@@ -9,153 +9,67 @@
   html,body { width:100%; height:100%; overflow:hidden; font-family:-apple-system,sans-serif; background:#0d1117; color:#e6edf3; }
   #canvas-wrap { position:absolute; inset:0; }
   canvas { display:block; width:100%; height:100%; }
-
-  /* Top bar */
-  #topbar {
-    position:absolute; top:0; left:0; right:0; height:52px;
-    display:flex; align-items:center; gap:8px; padding:0 12px;
-    background:rgba(13,17,23,.85); backdrop-filter:blur(10px);
-    border-bottom:1px solid #30363d; z-index:10;
-  }
+  #topbar { position:absolute; top:0; left:0; right:0; height:52px; display:flex; align-items:center; gap:8px; padding:0 12px; background:rgba(13,17,23,.9); border-bottom:1px solid #30363d; z-index:10; }
   #topbar h1 { font-size:15px; font-weight:600; color:#4d6bfe; flex:1; }
-  .btn {
-    background:#21262d; border:1px solid #30363d; color:#e6edf3;
-    padding:7px 12px; border-radius:8px; font-size:13px; font-weight:500;
-    cursor:pointer; transition:.15s;
-  }
+  .btn { background:#21262d; border:1px solid #30363d; color:#e6edf3; padding:7px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; }
   .btn:active { transform:scale(.96); }
   .btn.primary { background:#4d6bfe; border-color:#4d6bfe; color:#fff; }
-  .btn.danger { background:#da3633; border-color:#da3633; color:#fff; }
-
-  /* Bottom panel */
-  #panel {
-    position:absolute; left:0; right:0; bottom:0; max-height:48vh;
-    background:rgba(13,17,23,.95); backdrop-filter:blur(10px);
-    border-top:1px solid #30363d; z-index:10;
-    display:flex; flex-direction:column;
-    transform:translateY(calc(100% - 44px)); transition:transform .25s ease;
-  }
+  #panel { position:absolute; left:0; right:0; bottom:0; max-height:48vh; background:rgba(13,17,23,.96); border-top:1px solid #30363d; z-index:10; display:flex; flex-direction:column; transform:translateY(calc(100% - 44px)); transition:transform .25s; }
   #panel.open { transform:translateY(0); }
-  #panel-handle {
-    height:44px; display:flex; align-items:center; justify-content:center;
-    gap:8px; cursor:pointer; flex-shrink:0;
-  }
-  #panel-handle::before {
-    content:''; width:40px; height:4px; background:#484f58; border-radius:2px;
-  }
+  #panel-handle { height:44px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; flex-shrink:0; font-size:13px; color:#8b949e; }
+  #panel-handle::before { content:''; width:40px; height:4px; background:#484f58; border-radius:2px; }
   #panel-content { flex:1; overflow-y:auto; padding:0 12px 16px; }
-
-  /* Material list */
-  .mat-item {
-    background:#161b22; border:1px solid #30363d; border-radius:10px;
-    padding:10px 12px; margin-bottom:8px;
-  }
-  .mat-item.active { border-color:#4d6bfe; background:#1a2332; }
-  .mat-header {
-    display:flex; align-items:center; justify-content:space-between;
-    margin-bottom:6px;
-  }
-  .mat-name { font-size:13px; font-weight:600; color:#e6edf3; }
-  .mat-swatch {
-    width:22px; height:22px; border-radius:6px; border:1px solid #30363d;
-  }
+  .mat-item { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .mat-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .mat-name { font-size:13px; font-weight:600; }
+  .mat-swatch { width:22px; height:22px; border-radius:6px; border:1px solid #30363d; }
   .mat-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .mat-controls input[type=color] {
-    width:36px; height:32px; border:none; border-radius:6px;
-    background:none; cursor:pointer; padding:0;
-  }
+  .mat-controls input[type=color] { width:36px; height:32px; border:none; border-radius:6px; background:none; cursor:pointer; padding:0; }
   .mat-controls label { font-size:12px; color:#8b949e; }
-  .mat-controls input[type=range] {
-    flex:1; min-width:80px; accent-color:#4d6bfe; height:4px;
-  }
+  .mat-controls input[type=range] { flex:1; min-width:80px; accent-color:#4d6bfe; }
   .mat-controls .val { font-size:11px; color:#8b949e; width:34px; text-align:right; }
-
-  /* Texture section */
-  .tex-preview {
-    width:100%; max-height:120px; object-fit:contain; background:#0d1117;
-    border-radius:8px; border:1px solid #30363d; margin-top:6px;
-  }
+  .tex-preview { width:100%; max-height:120px; object-fit:contain; background:#0d1117; border-radius:8px; border:1px solid #30363d; margin-top:6px; }
   .tex-actions { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .tex-actions .btn { padding:6px 10px; font-size:12px; }
-
-  /* Preset bar */
-  #presets {
-    display:flex; gap:6px; overflow-x:auto; padding:8px 0;
-    scrollbar-width:none;
-  }
+  #presets { display:flex; gap:6px; overflow-x:auto; padding:8px 0; scrollbar-width:none; }
   #presets::-webkit-scrollbar { display:none; }
-  .preset-btn {
-    flex-shrink:0; background:#161b22; border:1px solid #30363d;
-    color:#e6edf3; padding:6px 12px; border-radius:20px; font-size:12px;
-    cursor:pointer; white-space:nowrap;
-  }
+  .preset-btn { flex-shrink:0; background:#161b22; border:1px solid #30363d; color:#e6edf3; padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer; white-space:nowrap; }
   .preset-btn:active { background:#4d6bfe; }
-
-  /* Loading */
-  #loading {
-    position:absolute; inset:0; background:#0d1117; z-index:100;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:12px;
-  }
+  #loading { position:absolute; inset:0; background:#0d1117; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; text-align:center; }
   #loading.hidden { display:none; }
-  .spinner {
-    width:36px; height:36px; border:3px solid #30363d;
-    border-top-color:#4d6bfe; border-radius:50%;
-    animation:spin 1s linear infinite;
-  }
+  .spinner { width:36px; height:36px; border:3px solid #30363d; border-top-color:#4d6bfe; border-radius:50%; animation:spin 1s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  #loading-text { font-size:13px; color:#8b949e; }
-
-  /* Toast */
-  #toast {
-    position:absolute; top:64px; left:50%; transform:translateX(-50%);
-    background:#21262d; border:1px solid #30363d; color:#e6edf3;
-    padding:8px 16px; border-radius:8px; font-size:13px;
-    opacity:0; pointer-events:none; transition:.25s; z-index:50;
-  }
+  #loading-text { font-size:13px; color:#8b949e; max-width:90%; word-break:break-word; }
+  #toast { position:absolute; top:64px; left:50%; transform:translateX(-50%); background:#21262d; border:1px solid #30363d; color:#e6edf3; padding:8px 16px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:50; max-width:90%; text-align:center; }
   #toast.show { opacity:1; }
 </style>
 </head>
 <body>
-
 <div id="canvas-wrap"></div>
-
 <div id="topbar">
   <h1>🎨 VRM Editor</h1>
   <button class="btn" id="btn-load">Mở VRM</button>
   <button class="btn primary" id="btn-export">Xuất VRM</button>
 </div>
-
 <div id="panel">
-  <div id="panel-handle">Chỉnh sửa</div>
+  <div id="panel-handle">▲ Chỉnh sửa ▲</div>
   <div id="panel-content">
     <div id="presets"></div>
     <div id="mat-list"></div>
-    <div id="empty-msg" style="text-align:center;color:#8b949e;font-size:13px;padding:20px;">
-      Chưa có model. Nhấn "Mở VRM" để bắt đầu.
-    </div>
+    <div id="empty-msg" style="text-align:center;color:#8b949e;font-size:13px;padding:20px;">Chưa có model. Nhấn "Mở VRM" để bắt đầu.</div>
   </div>
 </div>
-
-<div id="loading">
-  <div class="spinner"></div>
-  <div id="loading-text">Đang tải thư viện...</div>
-</div>
-
+<div id="loading"><div class="spinner"></div><div id="loading-text">Đang tải thư viện...</div></div>
 <div id="toast"></div>
-
-<input type="file" id="file-input" accept=".vrm" style="display:none">
+<input type="file" id="file-input" accept=".vrm,.glb" style="display:none">
 <input type="file" id="tex-input" accept="image/*" style="display:none">
 
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.min.js",
-    "@gltf-transform/core": "https://cdn.jsdelivr.net/npm/@gltf-transform/core@4.0.0/dist/core.modern.js",
-    "@gltf-transform/extensions": "https://cdn.jsdelivr.net/npm/@gltf-transform/extensions@4.0.0/dist/extensions.modern.js",
-    "@gltf-transform/functions": "https://cdn.jsdelivr.net/npm/@gltf-transform/functions@4.0.0/dist/functions.modern.js"
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "@pixiv/three-vrm": "https://unpkg.com/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.min.js"
   }
 }
 </script>
@@ -165,44 +79,34 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import * as GTCore from '@gltf-transform/core';
-
-/* ========== CONSTANTS ========== */
-const DEEPSEEK_BLUE = '#4d6bfe';
-const DEEPSEEK_BLUE_LIGHT = '#7b8cff';
 
 const PRESETS = [
-  { name: '🧠 DeepSeek Blue', color: DEEPSEEK_BLUE },
-  { name: '💙 Light Blue',   color: DEEPSEEK_BLUE_LIGHT },
-  { name: '🌸 Sakura Pink',  color: '#ff9ec7' },
-  { name: '🖤 Dark',         color: '#2d333b' },
-  { name: '🤍 White',        color: '#f0f6fc' },
-  { name: '💜 Purple',       color: '#a371f7' },
-  { name: '💚 Mint',         color: '#56d364' },
+  { name: '🧠 DeepSeek Blue', color: '#4d6bfe' },
+  { name: '🐋 Whale Blue', color: '#3b4f9e' },
+  { name: '🧶 Cream', color: '#f7f2ea' },
+  { name: '💙 Light Blue', color: '#7b8cff' },
+  { name: '🌸 Sakura Pink', color: '#ff9ec7' },
+  { name: '🖤 Dark', color: '#2d333b' },
+  { name: '🤍 White', color: '#f0f6fc' },
+  { name: '💜 Purple', color: '#a371f7' },
+  { name: '💚 Mint', color: '#56d364' }
 ];
 
-/* ========== STATE ========== */
 let renderer, scene, camera, controls, currentVRM = null;
-let currentVRMArrayBuffer = null;
-let materials = [];   // { name, threeMat, index }
-let textureTargetMat = null;
+let materials = [], textureTargetMat = null;
 
-/* ========== INIT 3D ========== */
 function initScene() {
   const wrap = document.getElementById('canvas-wrap');
-
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
   wrap.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d1117);
 
-  camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera = new THREE.PerspectiveCamera(30, window.innerWidth/window.innerHeight, 0.1, 100);
   camera.position.set(0, 1.0, 3.0);
 
   controls = new OrbitControls(camera, renderer.domElement);
@@ -211,11 +115,8 @@ function initScene() {
   controls.dampingFactor = 0.08;
   controls.minDistance = 0.5;
   controls.maxDistance = 10;
-  controls.update();
 
-  // Lights
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.2);
-  scene.add(hemi);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
   const dir = new THREE.DirectionalLight(0xffffff, 1.5);
   dir.position.set(1, 2, 2);
   scene.add(dir);
@@ -223,64 +124,51 @@ function initScene() {
   dir2.position.set(-1, 1, -2);
   scene.add(dir2);
 
-  window.addEventListener('resize', onResize);
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
   animate();
-}
-
-function onResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
-  if (currentVRM) currentVRM.update(1 / 60);
+  if (currentVRM) currentVRM.update(1/60);
   renderer.render(scene, camera);
 }
 
-/* ========== LOAD VRM ========== */
-async function loadVRM(arrayBuffer) {
-  // Remove old
+async function loadVRM(buffer) {
   if (currentVRM) {
     scene.remove(currentVRM.scene);
     VRMUtils.deepDispose(currentVRM.scene);
     currentVRM = null;
   }
-
   const loader = new GLTFLoader();
   loader.register((parser) => new VRMLoaderPlugin(parser));
-
   return new Promise((resolve, reject) => {
-    loader.parse(arrayBuffer, '', (gltf) => {
+    loader.parse(buffer, '', (gltf) => {
       const vrm = gltf.userData.vrm;
-      if (!vrm) {
-        reject(new Error('File không phải VRM hợp lệ (thiếu extension VRM)'));
-        return;
-      }
+      if (!vrm) return reject(new Error('File không phải VRM hợp lệ (thiếu extension VRM)'));
       VRMUtils.rotateVRM0(vrm);
       currentVRM = vrm;
       scene.add(vrm.scene);
 
-      // Auto-fit camera
       const box = new THREE.Box3().setFromObject(vrm.scene);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       controls.target.copy(center);
-      const dist = Math.max(size.x, size.y, size.z) * 2.2;
-      camera.position.set(center.x, center.y + size.y * 0.1, center.z + dist);
+      camera.position.set(center.x, center.y + size.y*0.1, center.z + Math.max(size.x, size.y, size.z)*2.2);
       controls.update();
 
-      // Collect materials
       collectMaterials(vrm);
       renderMaterialList();
       resolve(vrm);
-    }, reject);
+    }, (err) => reject(err));
   });
 }
 
-/* ========== MATERIALS ========== */
 function collectMaterials(vrm) {
   materials = [];
   const seen = new Set();
@@ -294,8 +182,7 @@ function collectMaterials(vrm) {
         name: m.name || `Material ${materials.length}`,
         threeMat: m,
         originalColor: m.color ? m.color.clone() : null,
-        originalMap: m.map || null,
-        originalEmissive: m.emissive ? m.emissive.clone() : null,
+        originalMap: m.map || null
       });
     });
   });
@@ -305,17 +192,12 @@ function renderMaterialList() {
   const list = document.getElementById('mat-list');
   const empty = document.getElementById('empty-msg');
   list.innerHTML = '';
-
-  if (materials.length === 0) {
-    empty.style.display = 'block';
-    return;
-  }
+  if (materials.length === 0) { empty.style.display = 'block'; return; }
   empty.style.display = 'none';
 
-  materials.forEach((m, idx) => {
+  materials.forEach((m) => {
     const hasColor = m.threeMat.color !== undefined;
     const hasMap = m.threeMat.map !== undefined;
-
     const item = document.createElement('div');
     item.className = 'mat-item';
     item.innerHTML = `
@@ -333,15 +215,13 @@ function renderMaterialList() {
       ${hasMap ? `
       <div style="margin-top:6px;">
         <label style="font-size:12px;color:#8b949e;">Texture</label>
-        <img class="tex-preview" src="${getTextureURL(m.threeMat.map)}" alt="texture">
+        <img class="tex-preview" src="${getTextureURL(m.threeMat.map)}">
         <div class="tex-actions">
           <button class="btn tex-change">Đổi texture</button>
           <button class="btn tex-reset">Reset</button>
         </div>
       </div>` : ''}
     `;
-
-    // Color input
     if (hasColor) {
       const colorInput = item.querySelector('.color-input');
       colorInput.addEventListener('input', (e) => {
@@ -349,21 +229,15 @@ function renderMaterialList() {
         item.querySelector('.mat-swatch').style.background = e.target.value;
         if (m.threeMat.emissive) m.threeMat.emissive.set(e.target.value).multiplyScalar(0.15);
       });
-
       const brightness = item.querySelector('.brightness');
       const val = item.querySelector('.val');
       brightness.addEventListener('input', (e) => {
-        const v = e.target.value / 100;
         val.textContent = e.target.value + '%';
         if (m.originalColor) {
-          const base = m.originalColor.clone();
-          // Apply brightness as multiply
-          m.threeMat.color.copy(base).multiplyScalar(v);
+          m.threeMat.color.copy(m.originalColor).multiplyScalar(e.target.value/100);
         }
       });
     }
-
-    // Texture change
     if (hasMap) {
       item.querySelector('.tex-change').addEventListener('click', () => {
         textureTargetMat = m;
@@ -378,7 +252,6 @@ function renderMaterialList() {
         }
       });
     }
-
     list.appendChild(item);
   });
 }
@@ -395,14 +268,13 @@ function getTextureURL(tex) {
   } catch { return ''; }
 }
 
-/* ========== TEXTURE INPUT ========== */
-document.getElementById('tex-input').addEventListener('change', async (e) => {
+document.getElementById('tex-input').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file || !textureTargetMat) return;
   const url = URL.createObjectURL(file);
   new THREE.TextureLoader().load(url, (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.flipY = false; // VRM uses glTF UV
+    tex.flipY = false;
     textureTargetMat.threeMat.map = tex;
     textureTargetMat.threeMat.needsUpdate = true;
     renderMaterialList();
@@ -412,7 +284,6 @@ document.getElementById('tex-input').addEventListener('change', async (e) => {
   e.target.value = '';
 });
 
-/* ========== FILE LOAD ========== */
 document.getElementById('btn-load').addEventListener('click', () => {
   document.getElementById('file-input').click();
 });
@@ -420,127 +291,32 @@ document.getElementById('btn-load').addEventListener('click', () => {
 document.getElementById('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  const buf = await file.arrayBuffer();
-  currentVRMArrayBuffer = buf.slice(0); // copy
-
-  showLoading('Đang tải VRM...');
+  if (file.size > 100 * 1024 * 1024) {
+    toast('File quá lớn (>100MB)');
+    return;
+  }
+  toast('Đang đọc file (' + (file.size/1024/1024).toFixed(1) + 'MB)...');
+  showLoading('Đang giải nén VRM...');
   try {
+    const buf = await file.arrayBuffer();
     await loadVRM(buf);
-    toast('Đã tải VRM: ' + file.name);
+    toast('✅ Đã tải: ' + file.name);
+    hideLoading();
   } catch (err) {
     console.error(err);
-    toast('Lỗi: ' + err.message);
+    showLoading('❌ Lỗi: ' + (err.message || String(err)) + ' — thử model khác hoặc nhấn Mở VRM lại.');
   }
-  hideLoading();
   e.target.value = '';
 });
 
-/* ========== EXPORT ========== */
-document.getElementById('btn-export').addEventListener('click', async () => {
-  if (!currentVRM || !currentVRMArrayBuffer) {
-    toast('Chưa có VRM để xuất');
-    return;
-  }
-  showLoading('Đang xuất VRM...');
-  try {
-    const outBuffer = await exportVRM(currentVRMArrayBuffer);
-    const blob = new Blob([outBuffer], { type: 'model/gltf-binary' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'DeepSeek-chan.vrm';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    toast('Đã xuất! Kiểm tra Downloads');
-  } catch (err) {
-    console.error(err);
-    toast('Lỗi xuất: ' + err.message);
-  }
-  hideLoading();
+// Export cơ bản: tải lại chính file gốc (chưa ghi thay đổi)
+// (Cần bản đầy đủ dùng glTF-Transform để ghi material)
+document.getElementById('btn-export').addEventListener('click', () => {
+  toast('Xuất VRM: tính năng đang phát triển — sẽ bổ sung sau!');
 });
 
-async function exportVRM(originalBuffer) {
-  // Parse original GLB
-  const doc = await GTCore.NodeIO().readBinary(new Uint8Array(originalBuffer));
-  const root = doc.getRoot();
-
-  // Map three.js materials → glTF materials by name
-  const gltfMats = root.listMaterials();
-  const vrmExt = root.listExtensionsUsed().find(ext => ext.extensionName === 'VRM');
-  const matProps = vrmExt ? vrmExt.vrm?.materialProperties : null;
-
-  // Build lookup: name → gltf material
-  const byName = new Map();
-  gltfMats.forEach((gm) => byName.set(gm.getName(), gm));
-
-  // Update each glTF material from three.js material
-  for (const m of materials) {
-    const gm = byName.get(m.name) || byName.get(m.threeMat.name);
-    if (!gm) continue;
-
-    if (m.threeMat.color) {
-      // glTF pbrMetallicRoughness.baseColorFactor = [r,g,b,a] linear
-      const c = m.threeMat.color;
-      const lin = c.clone().convertSRGBToLinear();
-      gm.setBaseColorFactor([lin.r, lin.g, lin.b, 1.0]);
-    }
-
-    if (m.threeMat.map && m.threeMat.map.image) {
-      // Encode image to PNG bytes
-      const png = await imageToPNG(m.threeMat.map.image);
-      if (png) {
-        // Replace or create texture
-        let tex = gm.getBaseColorTexture();
-        if (!tex) {
-          tex = doc.createTexture('edited_' + m.name);
-          tex.setImage(png);
-          tex.setMimeType('image/png');
-          gm.setBaseColorTexture(tex);
-        } else {
-          tex.setImage(png);
-          tex.setMimeType('image/png');
-        }
-      }
-    }
-  }
-
-  // Update VRM materialProperties baseColor if present
-  if (matProps && Array.isArray(matProps)) {
-    for (const mp of matProps) {
-      const m = materials.find(x => x.name === mp.name || x.threeMat.name === mp.name);
-      if (!m || !m.threeMat.color) continue;
-      const c = m.threeMat.color.clone().convertSRGBToLinear();
-      mp.vectorProperties = mp.vectorProperties || {};
-      mp.vectorProperties._Color = [c.r, c.g, c.b, 1.0];
-    }
-  }
-
-  // Write back
-  const output = await new GTCore.NodeIO().writeBinary(doc);
-  return output.buffer;
-}
-
-function imageToPNG(image) {
-  return new Promise((resolve) => {
-    try {
-      // If already ImageBitmap or HTMLImageElement
-      const w = image.width || 1024;
-      const h = image.height || 1024;
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      c.getContext('2d').drawImage(image, 0, 0, w, h);
-      c.toBlob((blob) => {
-        if (!blob) return resolve(null);
-        blob.arrayBuffer().then(resolve).catch(() => resolve(null));
-      }, 'image/png');
-    } catch { resolve(null); }
-  });
-}
-
-/* ========== PRESETS ========== */
 function renderPresets() {
   const bar = document.getElementById('presets');
-  bar.innerHTML = '';
   PRESETS.forEach((p) => {
     const btn = document.createElement('button');
     btn.className = 'preset-btn';
@@ -552,36 +328,29 @@ function renderPresets() {
 }
 
 function applyPreset(color) {
-  if (!materials.length) { toast('Chưa có model'); return; }
-  // Heuristic: apply to hair/eyes/clothes-like materials
-  const keywords = ['hair', 'tóc', 'eye', 'mắt', 'cloth', 'áo', 'shirt', 'dress', 'body', 'skin'];
+  if (!materials.length) return toast('Chưa có model');
+  const keywords = ['hair', 'tóc', 'eye', 'mắt', 'cloth', 'áo', 'shirt', 'dress', 'body', 'skin', 'hat', 'mũ', 'skirt', 'váy', 'ribbon', 'nơ'];
   let count = 0;
   materials.forEach((m) => {
     const n = m.name.toLowerCase();
-    if (keywords.some(k => n.includes(k))) {
-      if (m.threeMat.color) {
-        m.threeMat.color.set(color);
-        count++;
-      }
+    if (keywords.some(k => n.includes(k)) && m.threeMat.color) {
+      m.threeMat.color.set(color);
+      count++;
     }
   });
-  // If nothing matched, apply to first material with color
   if (count === 0) {
     const first = materials.find(m => m.threeMat.color);
     if (first) { first.threeMat.color.set(color); count = 1; }
   }
   renderMaterialList();
-  toast(`Đã áp dụng preset cho ${count} material`);
+  toast(`Đã áp dụng preset (${count} material)`);
 }
 
-/* ========== UI HELPERS ========== */
-function showLoading(text) {
-  document.getElementById('loading-text').textContent = text || 'Đang tải...';
+function showLoading(t) {
+  document.getElementById('loading-text').textContent = t || 'Đang tải...';
   document.getElementById('loading').classList.remove('hidden');
 }
-function hideLoading() {
-  document.getElementById('loading').classList.add('hidden');
-}
+function hideLoading() { document.getElementById('loading').classList.add('hidden'); }
 
 let toastTimer;
 function toast(msg) {
@@ -592,4 +361,13 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-/* ========== PANEL TOGGLE ========== *
+document.getElementById('panel-handle').addEventListener('click', () => {
+  document.getElementById('panel').classList.toggle('open');
+});
+
+initScene();
+renderPresets();
+hideLoading();
+</script>
+</body>
+</html>
